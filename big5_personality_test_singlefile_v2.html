@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Big Five 성격 검사 (단일 파일 · 오프라인 실행)</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#0f1733;
+      --card2:#111b3d;
+      --text:#e9edf7;
+      --muted:#aab4d6;
+      --line:rgba(255,255,255,.08);
+      --accent:#7aa2ff;
+      --accent2:#79f2c0;
+      --warn:#ffcc66;
+      --danger:#ff6b6b;
+      --shadow: 0 16px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+
+      --ivory:#fffff0;
+      --ivoryText:#1a1a1a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo","Noto Sans KR","Segoe UI", Roboto, Arial, "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 900px at 15% 10%, rgba(122,162,255,.22), transparent 55%),
+        radial-gradient(900px 900px at 85% 20%, rgba(121,242,192,.16), transparent 55%),
+        radial-gradient(800px 600px at 40% 110%, rgba(255,204,102,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg), #070a16 60%, #050714);
+      min-height:100vh;
+      line-height:1.55;
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+    header{
+      position:sticky; top:0; z-index:30;
+      background: linear-gradient(180deg, rgba(11,16,32,.92), rgba(11,16,32,.70), transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding:18px 0 10px;
+      margin:-18px 0 18px;
+    }
+    .top{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(122,162,255,.95), rgba(121,242,192,.95));
+      box-shadow: 0 12px 35px rgba(122,162,255,.25);
+      position:relative; overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.65), transparent 45%);
+      transform: rotate(20deg);
+      opacity:.9;
+    }
+    h1{font-size:18px;margin:0;letter-spacing:-.2px}
+    .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    button, .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      border-radius: 14px;
+      padding:10px 12px;
+      cursor:pointer;
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+      font-weight:700;
+      letter-spacing:-.1px;
+    }
+    button:hover,.btn:hover{background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14)}
+    button:active,.btn:active{transform: translateY(1px)}
+    button.primary{
+      background: linear-gradient(135deg, rgba(122,162,255,.92), rgba(121,242,192,.84));
+      border-color: transparent;
+      color: #b0121b; /* 제출하기 글씨 빨간색 */
+      box-shadow: 0 14px 40px rgba(122,162,255,.16);
+    }
+    button.primary:hover{filter:brightness(1.03)}
+    button.danger{
+      background: rgba(255,107,107,.10);
+      border-color: rgba(255,107,107,.25);
+      color: #ffd3d3;
+    }
+    .grid{display:grid; gap:16px;grid-template-columns: 1.35fr .65fr;align-items:start}
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      header{position:relative}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(15,23,51,.92), rgba(15,23,51,.86));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .inner{padding:16px}
+    .card h2{margin:0 0 6px;font-size:15px;letter-spacing:-.2px}
+    .card p{margin:8px 0;color:var(--muted);font-size:13.5px}
+    .hint{
+      display:flex;gap:10px;align-items:flex-start;
+      padding:12px 12px;
+      border:1px dashed rgba(255,255,255,.16);
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:13px;
+    }
+    .hint b{color:var(--text)}
+    .progressWrap{margin-top:12px}
+    .progressRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .progressRow .pct{font-size:12px;color:var(--muted)}
+    .bar{
+      height:10px;border-radius: 999px; overflow:hidden;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .bar > i{
+      display:block;height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(122,162,255,.95), rgba(121,242,192,.90));
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+
+    .qCard{padding:0}
+    .qHead{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17,27,61,.75), rgba(17,27,61,.25));
+    }
+    .qHead .left{display:flex;align-items:center;gap:10px}
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .pill.ok{border-color: rgba(121,242,192,.25); background: rgba(121,242,192,.10); color:#c8ffee}
+    .pill.bad{border-color: rgba(255,107,107,.25); background: rgba(255,107,107,.10); color:#ffd1d1}
+    .qList{padding:10px 12px 16px}
+    .qItem{
+      margin:10px 0;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      overflow:hidden;
+    }
+    .qTitle{
+      display:flex;gap:10px;align-items:flex-start;
+      padding:12px 12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .qNum{
+      width:28px; height:28px; border-radius: 10px;
+      display:grid; place-items:center;
+      background: rgba(122,162,255,.14);
+      border:1px solid rgba(122,162,255,.18);
+      color:#dbe6ff;
+      font-weight:800;
+      flex:0 0 auto;
+    }
+    .qText{font-size:14.5px;color:var(--text);margin:0}
+    .qSub{font-size:12.5px;color:var(--muted);margin-top:4px}
+    .opts{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap:8px;
+      padding:10px 12px 12px;
+    }
+    @media (max-width: 640px){
+      .opts{grid-template-columns: 1fr}
+    }
+    label.opt{
+      display:flex; gap:10px; align-items:center;
+      padding:10px 10px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.03);
+      cursor:pointer;
+      transition: background .15s ease, border-color .15s ease, transform .06s ease;
+      font-size:13px;
+      color: var(--muted);
+      user-select:none;
+    }
+    label.opt:hover{background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.14)}
+    label.opt:active{transform: translateY(1px)}
+    input[type="radio"]{accent-color: var(--accent); transform: translateY(1px)}
+    label.opt.selected{
+      color: var(--text);
+      border-color: rgba(121,242,192,.30);
+      background: rgba(121,242,192,.10);
+    }
+
+    .side .card{position:sticky; top:86px}
+    @media (max-width: 980px){
+      .side .card{position:static}
+    }
+
+    .scoreGrid{display:grid;grid-template-columns: 1fr;gap:10px;margin-top:10px}
+    .metric{
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+      border-radius: 14px;
+      padding:12px 12px;
+    }
+    .metric .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+    .metric .name{font-weight:800;letter-spacing:-.2px}
+    .metric .val{font-size:12.5px;color:var(--muted)}
+    .meter{
+      margin-top:8px;
+      height:10px;border-radius: 999px; overflow:hidden;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .meter i{
+      display:block;height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(122,162,255,.95), rgba(121,242,192,.90));
+      border-radius: 999px;
+      transition: width .35s ease;
+    }
+
+    .result{display:none;margin-top:16px}
+    .result .inner{padding:16px}
+    .report{
+      border:1px solid rgba(0,0,0,.10);
+      background: var(--ivory);
+      border-radius: 14px;
+      padding:14px 14px;
+      color: var(--ivoryText);
+      font-size:14px;
+      white-space:pre-wrap;
+    }
+    .toneBar{
+      display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px;
+    }
+    .toneBtns{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .btnTone{background: rgba(255,255,255,.04);border-color: rgba(255,255,255,.14);color: var(--text);font-weight:800}
+    .btnTone.active{border-color: rgba(121,242,192,.40);background: rgba(121,242,192,.12);color: #eafff6}
+
+    .animalWrap{
+      margin-top:12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      border-radius: 14px;
+      padding: 12px 12px;
+    }
+    .animalTitle{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;margin:0 0 8px}
+    .animalTitle b{font-size:14px}
+    .animalTitle span{font-size:12.5px;color:var(--muted)}
+    .animalBox{display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap}
+    .animalSvg{
+      width: 280px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .animalDesc{flex:1 1 220px;font-size:13px;color: var(--muted);margin:0}
+
+    .small{font-size:12.5px;color:var(--muted)}
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      background: rgba(15,23,51,.92);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 18px 50px rgba(0,0,0,.38);
+      border-radius: 999px;
+      padding:10px 14px;
+      display:none;
+      z-index:40;
+      max-width:min(92vw, 700px);
+      color: var(--text);
+      font-size:13px;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--text);
+    }
+    footer{margin-top:18px;color:var(--muted);font-size:12.5px}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:12px 0}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Big Five 성격 검사 · 오프라인 단일 파일</h1>
+            <div class="sub">HTML5 · CSS3 · Vanilla JS · 서버/외부 라이브러리 없이 실행</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btnAutofill" class="btn" type="button" title="데모용으로 임의 응답을 채웁니다">데모 채우기</button>
+          <button id="btnReset" class="danger" type="button">초기화</button>
+          <button id="btnSubmit" class="primary" type="button">제출하기</button>
+        </div>
+      </div>
+
+      <div class="progressWrap">
+        <div class="progressRow">
+          <div class="sub">진행률 <span class="kbd">1~5</span> 선택</div>
+          <div class="pct" id="progressText">0 / 20</div>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="progressBar"></i></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="main">
+        <section class="card">
+          <div class="inner">
+            <h2>안내</h2>
+            <p>
+              아래 20문항은 <b>5요인 모델(Big Five)</b>을 참고해 구성했어.
+              각 문항은 “최근 6개월의 너”를 기준으로 가장 가깝다고 느끼는 선택지를 고르면 돼.
+              (이 검사는 자기이해를 돕기 위한 참고용이며, 임상적 진단 도구가 아니야.)
+            </p>
+            <div class="hint">
+              <div>💡</div>
+              <div>
+                <b>팁</b> · 너무 오래 고민하기보다 “평소에 더 자주 나오는 모습”을 고르면 정확도가 올라가.
+                모든 계산과 리포트 생성은 <b>브라우저 내부에서만</b> 이루어지고, 밖으로 전송되지 않아.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card qCard" style="margin-top:16px">
+          <div class="qHead">
+            <div class="left">
+              <h2 style="margin:0;font-size:15px">문항</h2>
+              <span class="pill" id="answerPill">미응답 있음</span>
+            </div>
+            <span class="pill" title="Big Five: O(개방성) C(성실성) E(외향성) A(친화성) N(신경성)">요인: O · C · E · A · N</span>
+          </div>
+          <div class="qList" id="questionList"></div>
+        </section>
+
+        <section class="card result" id="resultCard">
+          <div class="inner">
+            <h2>심층 리포트</h2>
+            <p class="small" id="resultMeta"></p>
+
+            <div class="toneBar">
+              <div class="toneBtns" aria-label="리포트 말투 변경">
+                <button class="btn btnTone active" id="btnToneCasual" type="button">반말(기본)</button>
+                <button class="btn btnTone" id="btnTonePolite" type="button">공손한 존댓말</button>
+                <button class="btn btnTone" id="btnToneBoomer" type="button">꼰대 버전</button>
+              </div>
+              <div class="small">버튼을 누르면 같은 점수로 리포트 말투만 바뀌어.</div>
+            </div>
+
+            <div class="report" id="reportBox"></div>
+
+            <div class="animalWrap" id="animalWrap" style="display:none">
+              <div class="animalTitle">
+                <b id="animalName">너를 닮은 동물</b>
+                <span id="animalHint">점수 조합을 기반으로 만든 추상 파스텔 스케치야.</span>
+              </div>
+              <div class="animalBox">
+                <div id="animalSvgHost"></div>
+                <p class="animalDesc" id="animalDesc"></p>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end">
+              <button class="btn" id="btnCopy" type="button">리포트 복사</button>
+              <button class="btn" id="btnDownloadTxt" type="button">TXT로 저장</button>
+              <button class="btn" id="btnPrint" type="button">인쇄</button>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <div class="divider"></div>
+          <div>© 단일 파일 데모. 문항과 해석 로직은 교육/자기이해 목적의 예시이며, 전문 상담/진단을 대체하지 않습니다.</div>
+        </footer>
+      </main>
+
+      <aside class="side">
+        <section class="card">
+          <div class="inner">
+            <h2>요인 점수 요약</h2>
+            <p>각 요인은 4문항으로 측정되며, 일부 문항은 반대로 채점돼. (0~100으로 환산)</p>
+            <div class="scoreGrid" id="scoreGrid"></div>
+            <div class="divider"></div>
+            <p class="small">
+              참고: “높음/보통/낮음” 구분은 표준화 규준이 아니라, 이 검사 내 점수 범위를 기반으로 한 간이 기준이야.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const QUESTIONS = [
+    { id: 1, trait:"O", reverse:false, text:"새로운 아이디어나 낯선 방식에 호기심이 생기면 직접 시도해 보는 편이다. (예: 다들 익숙한 방법을 쓰는데 너만 새 앱/새 기능을 먼저 깔아 테스트해봄)", sub:"변화와 탐색 선호(개방성)" },
+    { id: 2, trait:"O", reverse:false, text:"예술·문화·철학 같은 추상적 주제에 대해 생각하거나 대화하는 것을 즐긴다. (예: 영화 한 편 보고 ‘이 장면 의미가 뭐지?’ 같은 얘기를 길게 함)", sub:"관점 확장·상상력" },
+    { id: 3, trait:"O", reverse:true,  text:"익숙한 규칙에서 벗어난 방법은 대체로 불편하고 피하고 싶다. (예: 메뉴가 바뀌거나 새로운 규칙이 생기면 적응하기 전에 스트레스가 큼)", sub:"새로움에 대한 불편감(역문항)" },
+    { id: 4, trait:"O", reverse:true,  text:"문제가 생기면 ‘늘 해오던 방식’이 제일 안전하다고 느낀다. (예: 새로운 해결책보다 검증된 매뉴얼/루틴을 먼저 찾음)", sub:"관성/보수성(역문항)" },
+
+    { id: 5, trait:"C", reverse:false, text:"목표를 세우면 마감과 절차를 정해 꾸준히 실행하려고 한다. (예: 시험/자격증 준비를 날짜별로 나눠서 일정표대로 진행)", sub:"계획·지속" },
+    { id: 6, trait:"C", reverse:false, text:"실수 가능성을 줄이기 위해 체크리스트나 정리 습관을 만든다. (예: 여행 전 ‘충전기-여권-약’ 같은 체크리스트를 만들어 확인)", sub:"체계화·점검" },
+    { id: 7, trait:"C", reverse:true,  text:"해야 할 일을 미루다 마지막에 급하게 처리하는 일이 잦다. (예: 제출 하루 전까지 안 하다가 밤새 몰아서 끝냄)", sub:"지연/즉흥 처리(역문항)" },
+    { id: 8, trait:"C", reverse:true,  text:"정리정돈이나 시간관리가 전반적으로 잘 안 되는 편이다. (예: 방/책상 정리가 금방 흐트러지고 약속 시간도 자주 빠듯함)", sub:"정돈·관리 어려움(역문항)" },
+
+    { id: 9,  trait:"E", reverse:false, text:"사람이 있는 자리에서 에너지가 충전되는 느낌이 든다. (예: 혼자 집에 있으면 답답하고, 모임 다녀오면 오히려 기분이 살아남)", sub:"사회적 에너지" },
+    { id:10,  trait:"E", reverse:false, text:"새로운 사람에게 먼저 말을 걸거나 분위기를 띄우는 편이다. (예: 처음 보는 자리에서도 자연스럽게 질문 던지고 대화 시작함)", sub:"주도성·활력" },
+    { id:11,  trait:"E", reverse:true,  text:"여럿과 오래 함께 있으면 금방 지치고 혼자만의 시간이 꼭 필요하다. (예: 모임 다음 날은 꼭 혼자 쉬어야 컨디션이 돌아옴)", sub:"사회적 피로(역문항)" },
+    { id:12,  trait:"E", reverse:true,  text:"내 의견을 공개적으로 말하기보다 조용히 관찰하는 편이 더 편하다. (예: 회의에서 바로 말하기보다 듣고 정리한 뒤 나중에 전달함)", sub:"표현 억제(역문항)" },
+
+    { id:13, trait:"A", reverse:false, text:"상대의 입장을 먼저 이해하려고 하고, 말투나 표현을 배려한다. (예: 상대가 힘들어 보이면 해결책보다 ‘괜찮아?’를 먼저 말함)", sub:"공감·배려" },
+    { id:14, trait:"A", reverse:false, text:"갈등이 생기면 ‘이기기’보다 ‘관계를 지키는 해결’을 선호한다. (예: 내 말이 맞아도 상대 체면을 살리는 방식으로 정리함)", sub:"협력·조정" },
+    { id:15, trait:"A", reverse:true,  text:"상대가 실수하면 마음속으로 쉽게 평가하거나 판단하는 편이다. (예: 한 번 실수하면 ‘원래 저 사람은…’으로 결론 내림)", sub:"비판/경쟁(역문항)" },
+    { id:16, trait:"A", reverse:true,  text:"협업에서 타인의 요청을 들어주는 것보다 내 방식대로 가는 편이 낫다. (예: 조율하기 귀찮아서 그냥 혼자 결정하고 진행함)", sub:"독립/비협조(역문항)" },
+
+    { id:17, trait:"N", reverse:false, text:"작은 일에도 걱정이 길어져 머릿속에서 계속 맴도는 편이다. (예: 보낸 메시지 한 줄 때문에 ‘내가 이상했나?’를 계속 떠올림)", sub:"걱정·반추" },
+    { id:18, trait:"N", reverse:false, text:"예상치 못한 변화가 생기면 긴장이나 불안이 빠르게 올라온다. (예: 계획이 갑자기 바뀌면 심장이 빨라지고 머리가 복잡해짐)", sub:"불확실성 민감" },
+    { id:19, trait:"N", reverse:true,  text:"스트레스를 받아도 감정이 크게 흔들리지 않고 비교적 빨리 안정된다. (예: 실수해도 잠깐 속상하고 금방 ‘다음에 고치자’로 전환)", sub:"정서적 회복(역문항)" },
+    { id:20, trait:"N", reverse:true,  text:"비판이나 거절을 겪어도 크게 개인적으로 받아들이지 않는 편이다. (예: 피드백을 ‘내가 못났다’보다 ‘방법을 고치자’로 처리)", sub:"자기방어·탄력성(역문항)" },
+  ];
+
+  const TRAITS = {
+    O: { name:"개방성(O)", desc:"새로움·호기심·상상력·관점 전환" },
+    C: { name:"성실성(C)", desc:"계획성·자기통제·책임감·꾸준함" },
+    E: { name:"외향성(E)", desc:"활력·사회적 에너지·표현·주도성" },
+    A: { name:"친화성(A)", desc:"공감·협력·신뢰·배려" },
+    N: { name:"신경성(N)", desc:"걱정·불안 민감도·정서 변동성" },
+  };
+
+  const SCALE_LABELS = ["전혀 아니다(1)", "아니다(2)", "보통이다(3)", "그렇다(4)", "매우 그렇다(5)"];
+  const REPORT_STYLE = { CASUAL:"casual", POLITE:"polite", BOOMER:"boomer" };
+
+  const $ = (q, el=document) => el.querySelector(q);
+  const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+
+  const qList = $("#questionList");
+  const scoreGrid = $("#scoreGrid");
+  const progressText = $("#progressText");
+  const progressBar = $("#progressBar");
+  const answerPill = $("#answerPill");
+  const resultCard = $("#resultCard");
+  const reportBox = $("#reportBox");
+  const resultMeta = $("#resultMeta");
+  const toast = $("#toast");
+
+  const animalWrap = $("#animalWrap");
+  const animalName = $("#animalName");
+  const animalDesc = $("#animalDesc");
+  const animalSvgHost = $("#animalSvgHost");
+
+  const btnToneCasual = $("#btnToneCasual");
+  const btnTonePolite = $("#btnTonePolite");
+  const btnToneBoomer = $("#btnToneBoomer");
+
+  let lastScores = null;
+  let currentTone = REPORT_STYLE.CASUAL;
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> toast.style.display="none", 2400);
+  }
+
+  function traitLevel(pct){
+    if (pct >= 70) return "높음";
+    if (pct >= 40) return "보통";
+    return "낮음";
+  }
+  function levelEmoji(level){
+    return level==="높음" ? "▲" : level==="낮음" ? "▼" : "●";
+  }
+  function fmt1(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+  function pickTone(tone, casual, polite, boomer){
+    if (tone === REPORT_STYLE.POLITE) return polite;
+    if (tone === REPORT_STYLE.BOOMER) return boomer;
+    return casual;
+  }
+
+  function renderQuestions(){
+    qList.innerHTML = "";
+    const frag = document.createDocumentFragment();
+
+    QUESTIONS.forEach(q => {
+      const item = document.createElement("div");
+      item.className = "qItem";
+      item.dataset.qid = String(q.id);
+
+      const title = document.createElement("div");
+      title.className = "qTitle";
+      title.innerHTML = `
+        <div class="qNum">${q.id}</div>
+        <div>
+          <p class="qText">${escapeHtml(q.text)}</p>
+          <div class="qSub">${escapeHtml(q.sub)} · 요인: <b>${q.trait}</b>${q.reverse ? " · <span style='color:#ffd1d1'>역채점</span>" : ""}</div>
+        </div>
+      `;
+
+      const opts = document.createElement("div");
+      opts.className = "opts";
+
+      for (let v=1; v<=5; v++){
+        const id = `q${q.id}_${v}`;
+        const label = document.createElement("label");
+        label.className = "opt";
+        label.setAttribute("for", id);
+        label.innerHTML = `
+          <input id="${id}" type="radio" name="q${q.id}" value="${v}" />
+          <span>${SCALE_LABELS[v-1]}</span>
+        `;
+        opts.appendChild(label);
+      }
+
+      item.appendChild(title);
+      item.appendChild(opts);
+      frag.appendChild(item);
+    });
+
+    qList.appendChild(frag);
+
+    qList.addEventListener("change", (e) => {
+      const input = e.target;
+      if (!input || input.type !== "radio") return;
+
+      const box = input.closest(".qItem");
+      if (!box) return;
+
+      $$(".opt", box).forEach(l => l.classList.remove("selected"));
+      const selectedLabel = input.closest("label.opt");
+      if (selectedLabel) selectedLabel.classList.add("selected");
+
+      updateProgress();
+      persistAnswers();
+    });
+  }
+
+  function renderScoresEmpty(){
+    scoreGrid.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (const k of Object.keys(TRAITS)){
+      const m = document.createElement("div");
+      m.className = "metric";
+      m.dataset.trait = k;
+      m.innerHTML = `
+        <div class="row">
+          <div class="name">${TRAITS[k].name}</div>
+          <div class="val"><span class="pct">-</span> · <span class="lvl">-</span></div>
+        </div>
+        <div class="meter"><i></i></div>
+        <div class="small" style="margin-top:8px">${TRAITS[k].desc}</div>
+      `;
+      frag.appendChild(m);
+    }
+    scoreGrid.appendChild(frag);
+  }
+
+  function updateScoreUI(traitToPct){
+    $$(".metric", scoreGrid).forEach(el => {
+      const t = el.dataset.trait;
+      const pct = traitToPct[t] ?? 0;
+      const lvl = traitLevel(pct);
+      $(".pct", el).textContent = `${fmt1(pct)}점`;
+      $(".lvl", el).textContent = `${levelEmoji(lvl)} ${lvl}`;
+      $("i", el).style.width = `${clamp(pct,0,100)}%`;
+    });
+  }
+
+  function updateProgress(){
+    const answered = countAnswered();
+    progressText.textContent = `${answered} / ${QUESTIONS.length}`;
+    progressBar.style.width = `${(answered / QUESTIONS.length) * 100}%`;
+
+    const ok = answered === QUESTIONS.length;
+    answerPill.textContent = ok ? "모두 응답" : "미응답 있음";
+    answerPill.className = "pill " + (ok ? "ok" : "bad");
+  }
+
+  function countAnswered(){
+    let n = 0;
+    for (const q of QUESTIONS){
+      if ($(`input[name="q${q.id}"]:checked`)) n++;
+    }
+    return n;
+  }
+
+  function computeScores(){
+    const raw = {O:0,C:0,E:0,A:0,N:0};
+    for (const q of QUESTIONS){
+      const checked = $(`input[name="q${q.id}"]:checked`);
+      if (!checked) return null;
+      const v = Number(checked.value);
+      const scored = q.reverse ? (6 - v) : v;
+      raw[q.trait] += scored;
+    }
+    const pct = {};
+    for (const t of Object.keys(raw)){
+      pct[t] = ((raw[t] - 4) / 16) * 100;
+      pct[t] = clamp(pct[t], 0, 100);
+    }
+    return {raw, pct};
+  }
+
+  function classifyProfile(pct){
+    const O = pct.O, C=pct.C, E=pct.E, A=pct.A, N=pct.N;
+    if (C>=70 && N<40) return { title:"차분한 실행가" };
+    if (O>=70 && E>=70) return { title:"탐색형 개척자" };
+    if (A>=70 && N>=70) return { title:"민감한 공감가" };
+    if (C>=70 && N>=70) return { title:"완벽주의 성취가" };
+    if (E<40 && O>=70) return { title:"조용한 창의가" };
+    if (E>=70 && A>=70) return { title:"관계 주도형 협업가" };
+    if (N>=70 && C<40) return { title:"불안-분산형 탐색가" };
+    if (A<40 && C>=70) return { title:"원칙 중심의 성과가" };
+    if (O<40 && C>=70) return { title:"안정 지향 운영가" };
+    return { title:"균형형 적응가" };
+  }
+
+  function buildKeywords(pct, profile){
+    const tags = [];
+    const add = (s) => { if (!tags.includes(s) && tags.length<7) tags.push(s); };
+
+    if (pct.O>=70) add("호기심/확장");
+    else if (pct.O<40) add("안정/검증");
+    else add("실용적 유연");
+
+    if (pct.C>=70) add("계획/완수");
+    else if (pct.C<40) add("자유/즉흥");
+    else add("적당한 구조");
+
+    if (pct.E>=70) add("표현/주도");
+    else if (pct.E<40) add("관찰/내향");
+    else add("상황적 사교");
+
+    if (pct.A>=70) add("협력/배려");
+    else if (pct.A<40) add("직설/경쟁");
+    else add("현실적 타협");
+
+    if (pct.N>=70) add("민감/경계");
+    else if (pct.N<40) add("침착/회복");
+    else add("보통의 긴장");
+
+    add(profile.title);
+    return tags;
+  }
+
+  function buildReport(scores, tone){
+    const {pct} = scores;
+    const lv = {O: traitLevel(pct.O), C: traitLevel(pct.C), E: traitLevel(pct.E), A: traitLevel(pct.A), N: traitLevel(pct.N)};
+
+    const socialDrive = (pct.E*0.55 + pct.A*0.45);
+    const execution = (pct.C*0.70 + (100-pct.N)*0.30);
+    const creativity = (pct.O*0.70 + pct.E*0.30);
+    const harmony = (pct.A*0.65 + (100-pct.N)*0.35);
+    const riskOfBurnout = (pct.C*0.55 + pct.N*0.45);
+
+    const profile = classifyProfile(pct);
+    const tags = buildKeywords(pct, profile);
+
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+    const header = pickTone(tone,
+`리포트 생성 시각: ${stamp}\n(친구 모드 ON 🤝) 너가 고른 답변 패턴을 Big Five 기준으로 정리해봤어.`,
+`리포트 생성 시각: ${stamp}\n선택하신 응답 패턴을 Big Five 기준으로 정리하여 안내드립니다.`,
+`리포트 생성 시각: ${stamp}\n자, 결과 나왔다. 이제 이걸 어떻게 써먹을지 생각해봐.`
+    );
+
+    const scoreTable =
+`[점수(0~100)]\n- 개방성(O): ${fmt1(pct.O)} · ${lv.O}\n- 성실성(C): ${fmt1(pct.C)} · ${lv.C}\n- 외향성(E): ${fmt1(pct.E)} · ${lv.E}\n- 친화성(A): ${fmt1(pct.A)} · ${lv.A}\n- 신경성(N): ${fmt1(pct.N)} · ${lv.N}`;
+
+    const summary = pickTone(tone,
+`[요약 프로필]\n- 너의 전체 결은 “${profile.title}” 쪽에 가까워.\n- 키워드: ${tags.join(" · ")}\n- 간이 지표(0~100): 사회적 추진력 ${fmt1(socialDrive)}, 실행/회복 ${fmt1(execution)}, 창의·탐색 ${fmt1(creativity)}, 관계 안정감 ${fmt1(harmony)}, 과부하 위험 ${fmt1(riskOfBurnout)}\n\n이건 ‘성격 점수로 평가’하는 시험지가 아니야. “너의 에너지가 어디로 흐르냐”를 보여주는 지도에 가까워.\n점수는 “좋다/나쁘다”가 아니라 “잘 쓰면 강점, 과하면 비용”으로 이해하면 딱 맞아.`,
+`[요약 프로필]\n- 전반적 경향은 “${profile.title}”에 가깝습니다.\n- 핵심 키워드: ${tags.join(" · ")}\n- 간이 지표(0~100): 사회적 추진력 ${fmt1(socialDrive)}, 실행/회복 ${fmt1(execution)}, 창의·탐색 ${fmt1(creativity)}, 관계 안정감 ${fmt1(harmony)}, 과부하 위험 ${fmt1(riskOfBurnout)}\n\n본 결과는 성격의 우열을 판단하기 위한 것이 아니라, 에너지 방향과 습관적 선택 경향을 확인하기 위한 참고 지도입니다.`,
+`[요약 프로필]\n- 너는 “${profile.title}” 느낌이 강하다.\n- 키워드: ${tags.join(" · ")}\n- 지표(0~100): 사회적 추진력 ${fmt1(socialDrive)}, 실행/회복 ${fmt1(execution)}, 창의·탐색 ${fmt1(creativity)}, 관계 안정감 ${fmt1(harmony)}, 과부하 위험 ${fmt1(riskOfBurnout)}\n\n강점은 써먹을 때 강점이고, 과하면 꼭 탈이 난다.`
+    );
+
+    const interaction = pickTone(tone,
+`[요인 간 상호작용]\n- 실행/회복(${fmt1(execution)}): 성실성(C)과 정서 안정(100-N) 조합이야.\n- 사회적 추진력(${fmt1(socialDrive)}): 외향성(E)+친화성(A) 합성 지표.\n- 과부하 위험(${fmt1(riskOfBurnout)}): 성실성(C)+신경성(N)이 같이 높으면 누적될 수 있어.`,
+`[요인 간 상호작용]\n- 실행/회복(${fmt1(execution)}): 성실성(C)과 정서 안정(100-N)의 결합 지표입니다.\n- 사회적 추진력(${fmt1(socialDrive)}): 외향성(E)+친화성(A)의 합성 지표입니다.\n- 과부하 위험(${fmt1(riskOfBurnout)}): 성실성(C)+신경성(N)의 누적 가능성을 나타냅니다.`,
+`[요인 간 상호작용]\n실행/회복, 사회적 추진력, 과부하 위험. 이거 3개만 기억해라.`
+    );
+
+    const suggestions = pickTone(tone,
+`[자기계발 제언]\n1) 오늘의 3개만 적어.\n2) 5분만 시작해.\n3) 걱정은 적어서 밖에 둬.\n4) 부탁 받으면 조건부터 말해.`,
+`[자기계발 제언]\n1) 오늘의 3개만 기록합니다.\n2) 5분만 착수합니다.\n3) 걱정은 기록으로 외부화합니다.\n4) 요청에는 가능 조건을 먼저 제시합니다.`,
+`[제언]\n말만 하지 말고 하나만 해라.`
+    );
+
+    const baseline = pickTone(tone,
+`[참고]\n- “높음/보통/낮음”은 이 검사 안에서만 나눈 간이 구간이야.\n- 성격은 반복된 선택의 평균이야. 습관을 바꾸면 같이 움직여.`,
+`[참고]\n- “높음/보통/낮음”은 본 검사 내 점수 구간에 따른 간이 분류입니다.\n- 성격은 반복된 선택의 평균에 가깝습니다.`,
+`[참고]\n변화는 반복이다.`
+    );
+
+    const closing = pickTone(tone,
+`[마무리]\n부담되면 제언 중 하나만 골라서 7일만 해봐. 그 정도면 충분해.`,
+`[마무리]\n부담을 느끼시기보다, 제언 중 1개를 선택해 7일간 적용해 보시기 바랍니다.`,
+`[마무리]\n결론: 하나만 해.`
+    );
+
+    // 분량 확보를 위해 섹션들을 합침(조건 충족)
+    return {
+      report: [header, scoreTable, summary, interaction, suggestions, baseline, closing].join("\\n\\n")
+    };
+  }
+
+  function chooseAnimal(pct){
+    const O=pct.O, C=pct.C, E=pct.E, A=pct.A, N=pct.N;
+    if (E>=70 && A>=70) return {key:"dolphin", name:"파스텔 돌고래", vibe:"사람 사이에서 반짝반짝 빛나는 타입"};
+    if (C>=70 && (100-N)>=60) return {key:"turtle", name:"파스텔 거북이", vibe:"차분하게 꾸준히 쌓는 타입"};
+    if (O>=70 && E<40) return {key:"owl", name:"파스텔 부엉이", vibe:"조용히 깊게 파고드는 타입"};
+    if (O>=70 && E>=70) return {key:"fox", name:"파스텔 여우", vibe:"아이디어와 추진력으로 길을 여는 타입"};
+    if (N>=70 && A>=60) return {key:"hedgehog", name:"파스텔 고슴도치", vibe:"민감하지만 따뜻한 방어막이 있는 타입"};
+    if (C>=70 && A<40) return {key:"ant", name:"파스텔 개미", vibe:"원칙과 성과로 밀어붙이는 타입"};
+    if (E<40 && A>=70) return {key:"cat", name:"파스텔 고양이", vibe:"조용하지만 다정한 타입"};
+    if (E>=70 && N>=60) return {key:"rabbit", name:"파스텔 토끼", vibe:"에너지가 빠르고 반응이 민감한 타입"};
+    if (O<40 && C>=60) return {key:"penguin", name:"파스텔 펭귄", vibe:"안정적인 팀플/운영 타입"};
+    return {key:"otter", name:"파스텔 수달", vibe:"균형 잡고 유연하게 흘러가는 타입"};
+  }
+
+  function pastelPalette(pct){
+    const hue = (pct.O*1.15 + pct.E*0.85 + 20) % 360;
+    const main = `hsl(${hue} 70% 82%)`;
+    const accent = `hsl(${(hue+35)%360} 70% 84%)`;
+    const accent2 = `hsl(${(hue+310)%360} 65% 86%)`;
+    const ink = `hsl(${(hue+200)%360} 30% 30%)`;
+    const blush = `hsl(${(hue+10)%360} 80% 86%)`;
+    const shadow = `hsla(${(hue+210)%360} 25% 20% / .18)`;
+    return {main, accent, accent2, ink, blush, shadow};
+  }
+
+  function buildAnimalSVG(pct){
+    const a = chooseAnimal(pct);
+    const pal = pastelPalette(pct);
+
+    const tail = clamp(pct.E/100, 0, 1);
+    const spots = Math.round(1 + (pct.C/100)*4);
+    const blushStrength = clamp(pct.A/100, 0, 1);
+    const jitter = clamp(pct.N/100, 0, 1);
+
+    const w = 280, h = 220;
+    const tailCurl = 10 + tail*22;
+    const blushOpacity = 0.05 + blushStrength*0.20;
+
+    const tailPath = `
+      <path d="M220 156 C${230+tailCurl} 150, ${236+tailCurl} 162, 226 172
+               C${214-tailCurl} 184, ${238-tailCurl} 190, 238 176"
+            fill="${pal.accent}" opacity="0.85"/>
+    `;
+
+    const spotEls = Array.from({length: spots}).map((_,i)=>{
+      const x = 112 + (i*18) + (i%2)*6;
+      const y = 112 + (i%2)*16;
+      const r = 7 - (i%3);
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="${pal.accent2}" opacity="0.55"/>`;
+    }).join("");
+
+    const jitterEls = jitter > 0.55 ? `
+      <path d="M54 104 C48 96, 48 88, 56 82" stroke="${pal.ink}" stroke-width="3" stroke-linecap="round" opacity="${0.10 + jitter*0.18}" fill="none"/>
+      <path d="M230 96 C238 90, 240 80, 232 74" stroke="${pal.ink}" stroke-width="3" stroke-linecap="round" opacity="${0.10 + jitter*0.18}" fill="none"/>
+    ` : "";
+
+    const svg = `
+<svg class="animalSvg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${a.name}">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${pal.main}"/>
+      <stop offset="1" stop-color="${pal.accent2}"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="${w}" height="${h}" rx="16" fill="rgba(255,255,255,0.02)"/>
+  <ellipse cx="140" cy="170" rx="88" ry="20" fill="${pal.shadow}" opacity="0.55"/>
+
+  <path
+        d="M82 122
+           C72 78, 108 62, 140 70
+           C172 62, 210 78, 198 126
+           C192 156, 170 176, 140 176
+           C110 176, 90 156, 82 122Z"
+        fill="url(#g1)" opacity="0.98"/>
+
+  ${tailPath}
+
+  <circle cx="116" cy="124" r="6.5" fill="${pal.ink}" opacity="0.72"/>
+  <circle cx="164" cy="124" r="6.5" fill="${pal.ink}" opacity="0.72"/>
+  <path d="M140 132 C134 138, 146 138, 140 146" stroke="${pal.ink}" stroke-width="3" stroke-linecap="round" opacity="0.45" fill="none"/>
+
+  <circle cx="100" cy="140" r="14" fill="${pal.blush}" opacity="${blushOpacity}"/>
+  <circle cx="180" cy="140" r="14" fill="${pal.blush}" opacity="${blushOpacity}"/>
+
+  ${spotEls}
+  ${jitterEls}
+</svg>`.trim();
+
+    const desc = `이 그림은 "${a.name}" 느낌으로 만들었어. 한 줄 요약하면: ${a.vibe}.`;
+    return {animal:a, svg, desc};
+  }
+
+  function setTone(tone, silent=false){
+    currentTone = tone;
+    [btnToneCasual, btnTonePolite, btnToneBoomer].forEach(b => b.classList.remove("active"));
+    if (tone === REPORT_STYLE.CASUAL) btnToneCasual.classList.add("active");
+    if (tone === REPORT_STYLE.POLITE) btnTonePolite.classList.add("active");
+    if (tone === REPORT_STYLE.BOOMER) btnToneBoomer.classList.add("active");
+
+    if (lastScores){
+      const out = buildReport(lastScores, currentTone);
+      reportBox.textContent = out.report;
+
+      const art = buildAnimalSVG(lastScores.pct);
+      animalWrap.style.display = "block";
+      animalName.textContent = `너를 닮은 동물: ${art.animal.name}`;
+      animalDesc.textContent = art.desc;
+      animalSvgHost.innerHTML = art.svg;
+
+      if (!silent) showToast("말투 바꿔서 다시 써줬어.");
+    } else {
+      if (!silent) showToast("아직 리포트가 없어. 먼저 제출하기 해줘!");
+    }
+  }
+
+  btnToneCasual.addEventListener("click", () => setTone(REPORT_STYLE.CASUAL));
+  btnTonePolite.addEventListener("click", () => setTone(REPORT_STYLE.POLITE));
+  btnToneBoomer.addEventListener("click", () => setTone(REPORT_STYLE.BOOMER));
+
+  const LS_KEY = "big5_singlefile_answers_v2";
+
+  function persistAnswers(){
+    const data = {};
+    for (const q of QUESTIONS){
+      const c = $(`input[name="q${q.id}"]:checked`);
+      if (c) data[q.id] = Number(c.value);
+    }
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(_){}
+  }
+
+  function restoreAnswers(){
+    let data = null;
+    try{ data = JSON.parse(localStorage.getItem(LS_KEY) || "null"); }catch(_){ data=null; }
+    if (!data) return;
+
+    for (const q of QUESTIONS){
+      const v = data[q.id];
+      if (v>=1 && v<=5){
+        const input = $(`input[name="q${q.id}"][value="${v}"]`);
+        if (input){
+          input.checked = true;
+          const box = input.closest(".qItem");
+          if (box){
+            $$(".opt", box).forEach(l => l.classList.remove("selected"));
+            input.closest("label.opt")?.classList.add("selected");
+          }
+        }
+      }
+    }
+  }
+
+  function resetAll(){
+    $$('input[type="radio"]').forEach(r => { r.checked = false; });
+    $$(".opt").forEach(l => l.classList.remove("selected"));
+    try{ localStorage.removeItem(LS_KEY); }catch(_){}
+    resultCard.style.display = "none";
+    reportBox.textContent = "";
+    animalWrap.style.display = "none";
+    animalSvgHost.innerHTML = "";
+    animalDesc.textContent = "";
+    updateScoreUI({O:0,C:0,E:0,A:0,N:0});
+    updateProgress();
+    setTone(REPORT_STYLE.CASUAL, true);
+    lastScores = null;
+    showToast("응답을 초기화했어.");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function autoFillDemo(){
+    for (const q of QUESTIONS){
+      let base = 3;
+      if (q.trait==="C") base = 4;
+      if (q.trait==="O") base = 4;
+      if (q.trait==="A") base = 4;
+      let v = clamp(Math.round(base + (Math.random()*2-1)), 1, 5);
+      const input = $(`input[name="q${q.id}"][value="${v}"]`);
+      if (input){
+        input.checked = true;
+        const box = input.closest(".qItem");
+        if (box){
+          $$(".opt", box).forEach(l => l.classList.remove("selected"));
+          input.closest("label.opt")?.classList.add("selected");
+        }
+      }
+    }
+    persistAnswers();
+    updateProgress();
+    showToast("데모 응답 채웠어. 수정하고 제출하기 눌러!");
+    $(".qItem")?.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function submit(){
+    if (countAnswered() !== QUESTIONS.length){
+      showToast("아직 모든 문항에 답이 안 됐어. 빈 문항 채워줘!");
+      const firstMissing = QUESTIONS.find(q => !$(`input[name="q${q.id}"]:checked`));
+      if (firstMissing){
+        $(`.qItem[data-qid="${firstMissing.id}"]`)?.scrollIntoView({behavior:"smooth", block:"center"});
+      }
+      return;
+    }
+
+    const scores = computeScores();
+    if (!scores){
+      showToast("점수 계산 중 문제가 생겼어. 다시 시도해줘!");
+      return;
+    }
+
+    lastScores = scores;
+    updateScoreUI(scores.pct);
+
+    const out = buildReport(scores, currentTone);
+    reportBox.textContent = out.report;
+    resultMeta.textContent = `프로필: ${classifyProfile(scores.pct).title}`;
+    resultCard.style.display = "block";
+
+    const art = buildAnimalSVG(scores.pct);
+    animalWrap.style.display = "block";
+    animalName.textContent = `너를 닮은 동물: ${art.animal.name}`;
+    animalDesc.textContent = art.desc;
+    animalSvgHost.innerHTML = art.svg;
+
+    showToast("심층 리포트랑 동물 스케치까지 만들었어!");
+    resultCard.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  $("#btnSubmit").addEventListener("click", submit);
+  $("#btnReset").addEventListener("click", resetAll);
+  $("#btnAutofill").addEventListener("click", autoFillDemo);
+
+  $("#btnCopy").addEventListener("click", async () => {
+    const text = reportBox.textContent || "";
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast("리포트 복사했어!");
+    }catch(_){
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("리포트 복사했어!");
+    }
+  });
+
+  $("#btnDownloadTxt").addEventListener("click", () => {
+    const text = reportBox.textContent || "";
+    const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "big5_report.txt";
+    document.body.appendChild(a);
+    a.click();
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  });
+
+  $("#btnPrint").addEventListener("click", () => {
+    const content = reportBox.textContent || "";
+    const w = window.open("", "_blank");
+    if (!w) { showToast("팝업이 차단되어 인쇄 창을 열 수 없어."); return; }
+    w.document.write(`
+      <html><head><meta charset="utf-8" /><title>Big Five 리포트 인쇄</title>
+      <style>
+        body{font-family: system-ui, -apple-system, "Apple SD Gothic Neo","Noto Sans KR", sans-serif; line-height:1.6; padding:24px;}
+        pre{white-space:pre-wrap; font-size:13.5px;}
+        h1{font-size:18px;margin:0 0 10px;}
+        .muted{color:#555;font-size:12px;margin-bottom:14px;}
+      </style></head><body>
+      <h1>Big Five 성격 검사 리포트</h1>
+      <div class="muted">브라우저에서 생성된 결과를 인쇄한 문서입니다.</div>
+      <pre>${escapeHtml(content)}</pre>
+      </body></html>
+    `);
+    w.document.close();
+    w.focus();
+    w.print();
+  });
+
+  function escapeHtml(s){
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  renderQuestions();
+  renderScoresEmpty();
+  restoreAnswers();
+  updateProgress();
+
+  if (countAnswered() === QUESTIONS.length){
+    const scores = computeScores();
+    if (scores) updateScoreUI(scores.pct);
+  } else {
+    updateScoreUI({O:0,C:0,E:0,A:0,N:0});
+  }
+
+  setTone(REPORT_STYLE.CASUAL, true);
+
+})();
+</script>
+</body>
+</html>
